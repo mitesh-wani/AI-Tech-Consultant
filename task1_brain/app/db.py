@@ -1,0 +1,57 @@
+# Why SQLite: simple, one-command friendly, resumable state.
+
+import asyncio
+import sqlite3
+from pathlib import Path
+
+SCHEMA_SQL = """
+CREATE TABLE IF NOT EXISTS pages (
+    url TEXT PRIMARY KEY,
+    lastmod TEXT,
+    content_hash TEXT,
+    status TEXT NOT NULL DEFAULT 'pending' CHECK (status IN ('pending', 'done', 'failed', 'deleted')),
+    title TEXT,
+    breadcrumb TEXT,
+    last_fetched TEXT,
+    error TEXT
+);
+
+CREATE TABLE IF NOT EXISTS chunks (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    page_url TEXT NOT NULL,
+    kind TEXT NOT NULL CHECK (kind IN ('text', 'image', 'expert')),
+    text TEXT NOT NULL,
+    image_url TEXT,
+    created_at TEXT NOT NULL
+);
+
+CREATE TABLE IF NOT EXISTS llm_calls (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    task TEXT NOT NULL,
+    model TEXT NOT NULL,
+    input_tokens INTEGER NOT NULL,
+    output_tokens INTEGER NOT NULL,
+    cost_usd REAL NOT NULL,
+    latency_ms REAL NOT NULL,
+    prompt_version TEXT NOT NULL,
+    ts TEXT NOT NULL
+);
+
+CREATE TABLE IF NOT EXISTS expert_tasks (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    question TEXT NOT NULL,
+    status TEXT NOT NULL DEFAULT 'pending',
+    answer TEXT,
+    created_at TEXT NOT NULL
+);
+"""
+
+
+def _create_tables_sync(db_path: str | Path) -> None:
+    with sqlite3.connect(db_path) as conn:
+        conn.executescript(SCHEMA_SQL)
+        conn.commit()
+
+
+async def init_db(db_path: str | Path) -> None:
+    await asyncio.to_thread(_create_tables_sync, db_path)
