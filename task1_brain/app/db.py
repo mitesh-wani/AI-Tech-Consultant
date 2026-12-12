@@ -44,6 +44,26 @@ CREATE TABLE IF NOT EXISTS expert_tasks (
     answer TEXT,
     created_at TEXT NOT NULL
 );
+
+CREATE TABLE IF NOT EXISTS articles (
+    url TEXT PRIMARY KEY,
+    kind TEXT NOT NULL,
+    title TEXT NOT NULL,
+    breadcrumb TEXT NOT NULL,
+    body_markdown TEXT NOT NULL,
+    content_hash TEXT,
+    parsed_at TEXT NOT NULL
+);
+
+CREATE TABLE IF NOT EXISTS images (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    page_url TEXT NOT NULL,
+    image_url TEXT NOT NULL,
+    alt TEXT NOT NULL,
+    position INTEGER NOT NULL,
+    local_path TEXT,
+    caption TEXT
+);
 """
 
 
