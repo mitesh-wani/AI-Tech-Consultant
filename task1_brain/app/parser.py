@@ -276,8 +276,11 @@ async def parse_pages(
     started = time.monotonic()
     summary = ParseSummary()
     rows = await asyncio.to_thread(_get_done_pages_sync, db_path, limit)
+    total = len(rows)
 
-    for url, content_hash in rows:
+    for idx, (url, content_hash) in enumerate(rows, start=1):
+        if idx % 100 == 0:
+            print(f"parsed {idx}/{total}", flush=True)
         existing_hash = await asyncio.to_thread(_existing_article_hash_sync, db_path, url)
         if content_hash and existing_hash == content_hash:
             summary.skipped += 1

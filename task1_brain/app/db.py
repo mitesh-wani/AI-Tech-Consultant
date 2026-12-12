@@ -20,9 +20,19 @@ CREATE TABLE IF NOT EXISTS chunks (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
     page_url TEXT NOT NULL,
     kind TEXT NOT NULL CHECK (kind IN ('text', 'image', 'expert')),
+    heading TEXT NOT NULL DEFAULT '',
     text TEXT NOT NULL,
     image_url TEXT,
+    position INTEGER NOT NULL DEFAULT 0,
+    embedding_model TEXT NOT NULL DEFAULT '',
+    chunker_version TEXT NOT NULL DEFAULT '',
+    content_hash TEXT,
     created_at TEXT NOT NULL
+);
+
+CREATE VIRTUAL TABLE IF NOT EXISTS chunks_fts USING fts5(
+    chunk_id UNINDEXED,
+    text
 );
 
 CREATE TABLE IF NOT EXISTS llm_calls (
@@ -70,6 +80,19 @@ CREATE TABLE IF NOT EXISTS images (
 def _create_tables_sync(db_path: str | Path) -> None:
     with sqlite3.connect(db_path) as conn:
         conn.executescript(SCHEMA_SQL)
+        existing_cols = {
+            row[1] for row in conn.execute("PRAGMA table_info(chunks)").fetchall()
+        }
+        migrations = [
+            ("heading", "TEXT NOT NULL DEFAULT ''"),
+            ("position", "INTEGER NOT NULL DEFAULT 0"),
+            ("embedding_model", "TEXT NOT NULL DEFAULT ''"),
+            ("chunker_version", "TEXT NOT NULL DEFAULT ''"),
+            ("content_hash", "TEXT"),
+        ]
+        for col_name, col_def in migrations:
+            if col_name not in existing_cols:
+                conn.execute(f"ALTER TABLE chunks ADD COLUMN {col_name} {col_def}")
         conn.commit()
 
 
