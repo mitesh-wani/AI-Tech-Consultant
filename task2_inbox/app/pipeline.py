@@ -216,6 +216,12 @@ async def process_email(
     )
 
 
+def _saved_email_ids_sync(db_path: str | Path) -> set[str]:
+    with sqlite3.connect(db_path) as conn:
+        rows = conn.execute("SELECT DISTINCT email_id FROM drafts").fetchall()
+    return {str(r[0]) for r in rows}
+
+
 async def run_batch(limit: int | None) -> None:
     settings = get_settings()
     await init_db(settings.db_path)
@@ -223,7 +229,12 @@ async def run_batch(limit: int | None) -> None:
     if limit is not None:
         raw = raw[:limit]
 
-    emails = [EmailInput.model_validate(item) for item in raw]
+    saved_ids = await asyncio.to_thread(_saved_email_ids_sync, settings.db_path)
+    emails = [EmailInput.model_validate(item) for item in raw if item["id"] not in saved_ids]
+    skipped = len(raw) - len(emails)
+    if skipped:
+        print(f"Resuming: skipped {skipped} already-drafted emails.", flush=True)
+
     correct = 0
     labeled = 0
     total_latency = 0.0
@@ -237,7 +248,7 @@ async def run_batch(limit: int | None) -> None:
             labeled += 1
             if res.classification.category == email.true_category:
                 correct += 1
-        if idx % 10 == 0:
+        if idx % 5 == 0:
             print(f"processed {idx}/{len(emails)}", flush=True)
 
     acc = (100.0 * correct / labeled) if labeled else 0.0
@@ -249,11 +260,53 @@ async def run_batch(limit: int | None) -> None:
     )
 
 
+def show_errors(db_path: str | Path) -> None:
+    with sqlite3.connect(db_path) as conn:
+        rows = conn.execute(
+            """
+            SELECT e.id, e.subject, e.true_category, e.category, e.injection_suspected,
+                   COALESCE(d.escalate, 0)
+            FROM emails e
+            LEFT JOIN drafts d ON d.id = (
+                SELECT MAX(id) FROM drafts WHERE email_id = e.id
+            )
+            WHERE e.true_category IS NOT NULL
+            ORDER BY e.id
+            """
+        ).fetchall()
+
+    if not rows:
+        print("No labeled emails found in SQLite.")
+        return
+
+    mismatches = [r for r in rows if r[2] != r[3]]
+    print(f"Misclassified: {len(mismatches)}/{len(rows)}")
+    for eid, subj, true_cat, pred_cat, inj, esc in mismatches:
+        print(
+            f"  {eid}: true={true_cat} pred={pred_cat} "
+            f"injection={bool(inj)} escalate={bool(esc)} | {subj}"
+        )
+
+    confusion: dict[str, dict[str, int]] = {}
+    for _, _, true_cat, pred_cat, _, _ in rows:
+        bucket = confusion.setdefault(true_cat, {})
+        bucket[pred_cat] = bucket.get(pred_cat, 0) + 1
+
+    print("\nConfusion by true_category:")
+    for true_cat in sorted(confusion):
+        counts = ", ".join(f"{pred}:{cnt}" for pred, cnt in sorted(confusion[true_cat].items()))
+        print(f"  {true_cat:12s} -> {counts}")
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(description="Process customer inbox emails for Task 2")
     parser.add_argument("--limit", type=int, default=None, help="Max emails to process")
+    parser.add_argument("--show-errors", action="store_true", help="Print misclassified emails and confusion table from SQLite")
     args = parser.parse_args()
-    asyncio.run(run_batch(args.limit))
+    if args.show_errors:
+        show_errors(get_settings().db_path)
+    else:
+        asyncio.run(run_batch(args.limit))
 
 
 if __name__ == "__main__":

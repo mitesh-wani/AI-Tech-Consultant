@@ -44,6 +44,7 @@ def _env_path(env_var: str, default_relative: str) -> str:
 class Settings(BaseModel):
     llm_provider: str = Field(default_factory=lambda: os.getenv("LLM_PROVIDER", "anthropic"))
     gemini_model: str = Field(default_factory=lambda: os.getenv("GEMINI_MODEL", "gemini-2.5-flash"))
+    gemini_rpm: int = Field(default_factory=lambda: int(os.getenv("GEMINI_RPM", "12")))
     classify_model: str = Field(default_factory=lambda: os.getenv("CLASSIFY_MODEL", "claude-3-5-haiku-latest"))
     draft_model: str = Field(default_factory=lambda: os.getenv("DRAFT_MODEL", "claude-sonnet-4-20250514"))
     kb_url: str = Field(default_factory=lambda: os.getenv("KB_URL", "http://127.0.0.1:8010"))

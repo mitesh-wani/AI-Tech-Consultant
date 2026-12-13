@@ -30,6 +30,7 @@ MODEL_PRICES_PER_M: dict[str, tuple[float, float]] = {
     "claude-haiku-4-5-20251001": (0.80, 4.0),
     "gemini-2.5-flash": (0.0, 0.0),
     "gemini-2.5-pro": (0.0, 0.0),
+    "gemini-3.5-flash-lite": {0.0,0.0},
 }
 
 

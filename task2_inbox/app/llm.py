@@ -3,8 +3,10 @@
 
 import asyncio
 import os
+import re
 import sqlite3
 import time
+from collections.abc import Awaitable, Callable
 from dataclasses import dataclass
 from datetime import datetime, timezone
 from pathlib import Path
@@ -14,14 +16,41 @@ import anthropic
 from pydantic import BaseModel, ValidationError
 from tenacity import (
     AsyncRetrying,
+    RetryCallState,
     retry_if_exception,
-    stop_after_attempt,
     wait_exponential_jitter,
 )
 
 from app.config import Settings, get_settings
 
 T = TypeVar("T", bound=BaseModel)
+
+_throttle_lock = asyncio.Lock()
+_last_call_ts: float | None = None
+RETRY_DELAY_RE = re.compile(r"retryDelay['\"]?\s*[:=]\s*['\"]?(\d+(?:\.\d+)?)s?", re.IGNORECASE)
+
+
+def reset_throttle() -> None:
+    global _last_call_ts
+    _last_call_ts = None
+
+
+async def acquire_throttle(
+    rpm: int,
+    clock: Callable[[], float] = time.monotonic,
+    sleeper: Callable[[float], Awaitable[None]] = asyncio.sleep,
+) -> None:
+    global _last_call_ts
+    if rpm <= 0:
+        return
+    min_interval = 60.0 / rpm
+    async with _throttle_lock:
+        now = clock()
+        if _last_call_ts is not None:
+            elapsed = now - _last_call_ts
+            if elapsed < min_interval:
+                await sleeper(min_interval - elapsed)
+        _last_call_ts = clock()
 
 
 class InvalidLLMOutputError(Exception):
@@ -37,13 +66,47 @@ class LLMCallMeta:
     prompt_version: str
 
 
+def _is_429(exc: BaseException | None) -> bool:
+    if exc is None:
+        return False
+    if isinstance(exc, anthropic.RateLimitError):
+        return True
+    code = getattr(exc, "status_code", None) or getattr(exc, "code", None)
+    if code == 429:
+        return True
+    msg = str(exc).lower()
+    return "429" in msg or "resource_exhausted" in msg
+
+
+def _extract_retry_delay(exc: BaseException | None) -> float:
+    if exc is not None:
+        match = RETRY_DELAY_RE.search(str(exc))
+        if match:
+            return float(match.group(1)) + 2.0
+    return 25.0 + 2.0
+
+
+def _wait_strategy(retry_state: RetryCallState) -> float:
+    exc = retry_state.outcome.exception() if retry_state.outcome else None
+    if _is_429(exc):
+        return _extract_retry_delay(exc)
+    return wait_exponential_jitter(initial=1.0, max=10.0)(retry_state)
+
+
+def _stop_strategy(retry_state: RetryCallState) -> bool:
+    exc = retry_state.outcome.exception() if retry_state.outcome else None
+    max_attempts = 5 if _is_429(exc) else 3
+    return retry_state.attempt_number >= max_attempts
+
+
 def _is_retryable_error(exc: BaseException) -> bool:
     if isinstance(exc, (InvalidLLMOutputError, TimeoutError, ConnectionError)):
+        return True
+    if _is_429(exc):
         return True
     if isinstance(
         exc,
         (
-            anthropic.RateLimitError,
             anthropic.InternalServerError,
             anthropic.APIConnectionError,
             anthropic.APITimeoutError,
@@ -53,7 +116,7 @@ def _is_retryable_error(exc: BaseException) -> bool:
     if isinstance(exc, anthropic.APIStatusError) and exc.status_code >= 500:
         return True
     api_code = getattr(exc, "code", None)
-    if isinstance(api_code, int) and (api_code == 429 or api_code >= 500):
+    if isinstance(api_code, int) and api_code >= 500:
         return True
     return False
 
@@ -104,6 +167,7 @@ async def _invoke_anthropic(
     messages: list[dict[str, Any]],
     output_model: type[T],
     client: Any | None,
+    rpm: int,
 ) -> tuple[T, int, int]:
     aclient = client or anthropic.AsyncAnthropic()
     tool_name = "structured_output"
@@ -119,12 +183,13 @@ async def _invoke_anthropic(
     in_tokens = 0
     out_tokens = 0
     async for attempt in AsyncRetrying(
-        stop=stop_after_attempt(3),
-        wait=wait_exponential_jitter(initial=1.0, max=10.0),
+        stop=_stop_strategy,
+        wait=_wait_strategy,
         retry=retry_if_exception(_is_retryable_error),
         reraise=True,
     ):
         with attempt:
+            await acquire_throttle(rpm)
             resp = await aclient.messages.create(
                 model=model,
                 max_tokens=1024,
@@ -162,6 +227,7 @@ async def _invoke_gemini(
     messages: list[dict[str, Any]],
     output_model: type[T],
     client: Any | None,
+    rpm: int,
 ) -> tuple[T, int, int]:
     if client is None:
         from google import genai
@@ -188,12 +254,13 @@ async def _invoke_gemini(
     out_tokens = 0
 
     async for attempt in AsyncRetrying(
-        stop=stop_after_attempt(3),
-        wait=wait_exponential_jitter(initial=1.0, max=10.0),
+        stop=_stop_strategy,
+        wait=_wait_strategy,
         retry=retry_if_exception(_is_retryable_error),
         reraise=True,
     ):
         with attempt:
+            await acquire_throttle(rpm)
             resp = await gclient.aio.models.generate_content(
                 model=model,
                 contents=contents,
@@ -248,6 +315,7 @@ async def call_claude(
             messages=messages,
             output_model=output_model,
             client=client,
+            rpm=cfg.gemini_rpm,
         )
     elif provider == "gemini":
         parsed, in_tokens, out_tokens = await _invoke_gemini(
@@ -256,6 +324,7 @@ async def call_claude(
             messages=messages,
             output_model=output_model,
             client=client,
+            rpm=cfg.gemini_rpm,
         )
     else:
         raise ValueError(f"Unsupported LLM_PROVIDER: {provider}")
