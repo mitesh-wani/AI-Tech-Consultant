@@ -1,0 +1,122 @@
+[
+  {
+    "id": 1,
+    "transcript": "Client: We have 300 contractors in a spreadsheet.\nConsultant: Any special formatting?\nClient: Yes, accented names, so we need CSV member import with UTF-8.\nConsultant: Got it, CSV import.\nClient: Also let admins add one member manually.",
+    "expected_requirements": ["CSV", "manually"],
+    "expected_existing_setting": true
+  },
+  {
+    "id": 2,
+    "transcript": "Client: Right now our logo looks blurry.\nConsultant: What do you need?\nClient: Tell us recommended logo sizes and let us upload a new logo in Design Settings.\nConsultant: Built-in Logo Designer handles that.\nClient: Great, keep it simple.",
+    "expected_requirements": ["logo"],
+    "expected_existing_setting": true
+  },
+  {
+    "id": 3,
+    "transcript": "Client: Homeowners want to leave star ratings.\nConsultant: Moderated or open?\nClient: Verified member reviews on profiles.\nConsultant: Okay, member reviews.\nClient: Nothing custom needed.",
+    "expected_requirements": ["reviews"],
+    "expected_existing_setting": true
+  },
+  {
+    "id": 4,
+    "transcript": "Client: We run four workshops a year.\nConsultant: Who posts them?\nClient: Admins post workshops on a simple events calendar.\nConsultant: Any external sync?\nClient: No, just the built-in calendar.",
+    "expected_requirements": ["events", "calendar"],
+    "expected_existing_setting": true
+  },
+  {
+    "id": 5,
+    "transcript": "Client: We send a monthly newsletter.\nConsultant: Using Mailchimp?\nClient: We want to create newsletter templates and edit email templates inside the platform.\nConsultant: Got it.\nClient: Keep it simple.",
+    "expected_requirements": ["newsletter", "email"],
+    "expected_existing_setting": true
+  },
+  {
+    "id": 6,
+    "transcript": "Client: Google Maps cost us too much last year.\nConsultant: How so?\nClient: We need to reduce Google Maps usage and costs.\nConsultant: We can configure the map settings.\nClient: Perfect.",
+    "expected_requirements": ["Google Maps"],
+    "expected_existing_setting": true
+  },
+  {
+    "id": 7,
+    "transcript": "Client: Our old site got hacked.\nConsultant: What backup cadence?\nClient: We need daily 24-hour website backups.\nConsultant: That's included.\nClient: Great to hear.",
+    "expected_requirements": ["backups"],
+    "expected_existing_setting": true
+  },
+  {
+    "id": 8,
+    "transcript": "Client: We have Spanish-speaking members.\nConsultant: Full translation?\nClient: Localize the website and translate text labels on the front end.\nConsultant: Using Text Labels.\nClient: Yes.",
+    "expected_requirements": ["localize", "text labels"],
+    "expected_existing_setting": true
+  },
+  {
+    "id": 9,
+    "transcript": "Client: Google Search Console showed duplicate URLs.\nConsultant: Because of www?\nClient: Yes, force the www version of our domain.\nConsultant: Built-in setting.\nClient: Awesome.",
+    "expected_requirements": ["www"],
+    "expected_existing_setting": true
+  },
+  {
+    "id": 10,
+    "transcript": "Client: We want to charge yearly memberships.\nConsultant: Which processor?\nClient: Stripe recurring billing and promo coupons for early signups.\nConsultant: Stripe + Coupons.\nClient: Exactly.",
+    "expected_requirements": ["Stripe", "coupons"],
+    "expected_existing_setting": true
+  },
+  {
+    "id": 11,
+    "transcript": "Client: Caterers cover multiple counties.\nConsultant: How should they list them?\nClient: Multi-location service areas on each profile.\nConsultant: Built-in add-on.\nClient: Let's include it.",
+    "expected_requirements": ["service areas"],
+    "expected_existing_setting": true
+  },
+  {
+    "id": 12,
+    "transcript": "Client: We want city landing pages for SEO.\nConsultant: Like plumber in Chicago?\nClient: Yes, turn member search results into static SEO pages.\nConsultant: Built-in feature.\nClient: Great.",
+    "expected_requirements": ["SEO", "static"],
+    "expected_existing_setting": true
+  },
+  {
+    "id": 13,
+    "transcript": "Client: Our treasurer uses QuickBooks Desktop.\nConsultant: What does she want?\nClient: Real-time two-way invoice sync to QuickBooks Desktop.\nConsultant: That requires custom middleware.\nClient: Estimate it.",
+    "expected_requirements": ["QuickBooks"],
+    "expected_existing_setting": false
+  },
+  {
+    "id": 14,
+    "transcript": "Client: Every plumber must be licensed.\nConsultant: Self-reported?\nClient: No, real-time API verification against Illinois and Wisconsin state license databases.\nConsultant: Custom API work.\nClient: Yes.",
+    "expected_requirements": ["license", "API"],
+    "expected_existing_setting": false
+  },
+  {
+    "id": 15,
+    "transcript": "Client: Urgent leak leads need fast response.\nConsultant: How fast?\nClient: Blast Twilio SMS to top 5 plumbers and lock the lead to whoever replies CLAIM first.\nConsultant: Custom Twilio webhook.\nClient: Quote it.",
+    "expected_requirements": ["Twilio", "SMS"],
+    "expected_existing_setting": false
+  },
+  {
+    "id": 16,
+    "transcript": "Client: Caterers post daily on Instagram.\nConsultant: Link to their profile?\nClient: Automatically pull live Instagram feeds onto each caterer profile.\nConsultant: Custom API integration.\nClient: Okay.",
+    "expected_requirements": ["Instagram"],
+    "expected_existing_setting": false
+  },
+  {
+    "id": 17,
+    "transcript": "Client: We have 25,000 listings in an old MSSQL database.\nConsultant: Custom schema?\nClient: Yes, write a custom ETL script to migrate all 25,000 SQL records.\nConsultant: Custom migration.\nClient: Thanks.",
+    "expected_requirements": ["migrate", "SQL"],
+    "expected_existing_setting": false
+  },
+  {
+    "id": 18,
+    "transcript": "Client: Our enterprise members use Okta.\nConsultant: Login flow?\nClient: Custom SAML Single Sign-On with Okta.\nConsultant: Not a standard setting.\nClient: Let's scope it.",
+    "expected_requirements": ["SAML", "Okta"],
+    "expected_existing_setting": false
+  },
+  {
+    "id": 19,
+    "transcript": "Client: We need a custom iOS mobile app.\nConsultant: Native?\nClient: Yes, a React Native iOS app with push notifications.\nConsultant: Outside core web settings.\nClient: Add it.",
+    "expected_requirements": ["iOS", "mobile app"],
+    "expected_existing_setting": false
+  },
+  {
+    "id": 20,
+    "transcript": "Client: We want AI-generated video summaries.\nConsultant: For listings?\nClient: Call an external video-rendering API for every new member signup.\nConsultant: Custom integration.\nClient: Got it.",
+    "expected_requirements": ["video", "API"],
+    "expected_existing_setting": false
+  }
+]

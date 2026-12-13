@@ -1,0 +1,19 @@
+DRAFT, replace with real recording
+
+[00:00:03] Consultant (Alex): Hi Elena and Carlos! Thanks for meeting today to scope out the Austin Culinary & Catering Directory. Walk me through your vision.
+[00:00:13] Elena (Founder): Thanks, Alex. We run a local food blog and want to launch a paid directory for independent caterers, food trucks, and private chefs in Central Texas.
+[00:00:24] Carlos (Co-founder): Yeah, right now we get 30 emails a week from brides and corporate event planners asking "who does taco bars for 150 people?" We want them to search the directory themselves and request quotes.
+[00:00:38] Consultant (Alex): Love the niche. So lead generation and quote requests are core. What kind of profiles and media do caterers need?
+[00:00:47] Elena: Caterers are super visual. They need photo albums of their plating and setups, plus PDF menus or product listings with starting prices.
+[00:00:58] Carlos: Wait—can they also post coupons or seasonal specials? Like "10% off holiday office catering"?
+[00:01:06] Consultant (Alex): Yes, Brilliant Directories has built-in post types for photo albums, products, and coupons—I'll verify the exact settings in the knowledge base. What about search?
+[00:01:16] Elena: We need to make search better than our current blog list. Event planners need to filter by cuisine type, dietary options like vegan or gluten-free, and max guest count.
+[00:01:30] Carlos: And location! Some food trucks only serve downtown Austin, while big caterers cover all of Central Texas—so multi-location service areas are huge.
+[00:01:41] Consultant (Alex): Multi-location service areas and custom category/tag filters—got it. How do you plan to monetize?
+[00:01:50] Elena: Monthly and annual plans via Stripe, plus we'd love to sell banner ads or featured homepage slider spots to local kitchen-supply vendors.
+[00:02:02] Carlos: Sorry to interrupt—we also have a Spanish-speaking audience in Austin. Can we localize parts of the website or translate checkout fields?
+[00:02:13] Consultant (Alex): Good question! I'll check localization and checkout-field translation in the docs. Anything else on your wishlist?
+[00:02:21] Elena: Just two things: first, we want automated welcome emails when a caterer signs up, and second, we want to pull live Instagram feeds onto each caterer's profile page automatically.
+[00:02:35] Consultant (Alex): Live Instagram API feeds on profiles will likely need custom integration or an embed workaround—we'll flag that and estimate it separately. What's your target launch date and budget range?
+[00:02:47] Carlos: Hoping to launch in 10 weeks before spring wedding season. We'd like to keep Phase 1 under $6,000 if possible.
+[00:02:57] Consultant (Alex): Understood. I'll extract all requirements, check what's out-of-the-box vs custom, and send a draft scope and price table for you both to review.

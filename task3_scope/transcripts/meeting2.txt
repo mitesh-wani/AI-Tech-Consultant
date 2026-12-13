@@ -1,0 +1,21 @@
+DRAFT, replace with real recording
+
+[00:00:05] Consultant (Alex): Hey Mark and Priya, thanks for reviewing the v1 draft scope. Let's walk through what changed since Tuesday's board meeting.
+[00:00:15] Mark (President): Thanks, Alex. Good news—the board approved moving forward, *but* they asked us to tweak a few things so we hit our trade show deadline.
+[00:00:26] Priya (Operations): Yeah, first change: remember how we asked for QuickBooks Desktop invoice syncing? Drop that completely. Our treasurer said exporting a monthly CSV is totally fine for now.
+[00:00:39] Consultant (Alex): Dropping QuickBooks sync—that saves a big chunk of custom dev hours. What are the three items you wanted to change?
+[00:00:48] Mark: Change number one: for the membership tiers, instead of just Free and Gold, we want three tiers—Apprentice (free), Journeyman ($99/year), and Master Gold ($249/year)—and we want automated recurring Stripe billing plus coupons for early-bird signups.
+[00:01:07] Priya: Change number two: on the events calendar, we don't want members posting their own events anymore. Only association admins should post workshops, and we need simple event registration tracking.
+[00:01:21] Mark: And change number three: earlier we said "make search better" pretty vaguely. After talking to members, what we actually need is keyword autosuggest by trade specialty plus a 25-mile zip-code radius filter, and we want to hide member phone numbers behind a "Click to Reveal" or lead form so scrapers don't harvest them.
+[00:01:42] Consultant (Alex): That's super clear—much better than "make search better." Now, Priya mentioned you also have two big new asks from the board?
+[00:01:52] Priya: Yes! Big ask number one: we want Single Sign-On (SSO) with our existing MemberClicks portal—Wait, actually, no, they want members to log in with their state licensing ID against an external state API to verify their plumbing license is active before their listing goes live!
+[00:02:11] Mark: Right, real-time license verification against the Illinois and Wisconsin state lookup APIs, and if a license expires, automatically suspend the listing and email the member.
+[00:02:24] Consultant (Alex): Whoa, okay—an external state license verification API integration with scheduled expiry checks. That is definitely custom development, and we'll need to see if those state boards even have public APIs. What's the second big new ask?
+[00:02:39] Priya: Big ask number two: a mobile-friendly contractor dispatch portal where homeowners submit an urgent leak request, and it blasts an SMS via Twilio to the top 5 Master Gold plumbers within 15 miles, and the first one to reply "CLAIM" gets the lead exclusively.
+[00:02:58] Mark: Sorry to jump in—the board is really excited about that Twilio SMS lead-dispatch feature because they think it'll justify the $249 Master Gold tier. Can Brilliant Directories do that with a setting, or is that custom?
+[00:03:12] Consultant (Alex): Brilliant Directories has built-in lead routing and notifications, which I'll check in the docs, but Twilio SMS blasting with first-to-reply "CLAIM" locking is definitely custom webhook/API work. Let's make sure we estimate both clearly and separate Phase 1 (trade show launch in 6 weeks) from Phase 2 if needed.
+[00:03:32] Priya: That makes total sense. If we launch the core directory, 3-tier Stripe billing, coupons, SEO city pages, and admin events for the trade show, and put the state license API + Twilio SMS dispatch in Phase 2, we won't miss the trade show.
+[00:03:48] Mark: Agreed. Oh, one tiny thing—make sure our domain forces the `www.` version and SSL is locked down, because our old site had duplicate-content warnings in Google Search Console.
+[00:04:01] Consultant (Alex): Easy—forcing `www` vs `non-www` is a built-in setting. I'll update the scope to v2, drop QuickBooks, reflect the 3 changed items, add the 2 big custom asks with clear Phase 2 flags, and send over the revised draft proposal.
+[00:04:18] Priya: Perfect. Also let us know what your hourly rate is in the price table so the treasurer can sign off.
+[00:04:28] Consultant (Alex): Will do—it'll be itemized line by line in the draft proposal. Talk soon!

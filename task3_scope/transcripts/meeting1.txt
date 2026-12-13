@@ -1,0 +1,31 @@
+DRAFT, replace with real recording
+
+[00:00:04] Consultant (Alex): Thanks for hopping on today, Mark and Priya. Let's talk through what the Midwest Plumbers Association needs for the new member directory site.
+[00:00:14] Mark (President): Appreciate it, Alex. Right now we've got about 420 licensed plumbing contractors in an old spreadsheet and a clunky WordPress page from 2016. Homeowners can't find anyone, and our board is tired of answering phone calls.
+[00:00:31] Priya (Operations): Yeah, and half the phone numbers in that old sheet are outdated anyway. We need a clean way to import our existing members from CSV—oh, and some of them have accented names or weird symbols in their company names, like O'Connor & Sons.
+[00:00:46] Consultant (Alex): Got it—CSV member import with special characters. Let's make sure we note that. What else happens when a new plumber wants to join?
+[00:00:55] Mark: They should be able to sign up online and pick a membership tier. Like a basic free listing vs a featured gold contractor tier with a yearly fee.
+[00:01:07] Priya: Wait—Mark, don't forget the emergency 24/7 badge. Gold members who offer emergency dispatch should show up first, or at least have a filter.
+[00:01:18] Consultant (Alex): Okay, tiered membership plans with paid Stripe billing, plus an emergency-service filter. When homeowners search, what does that look like?
+[00:01:28] Mark: Honestly, right now the search is terrible. We just need you to make search better. Like if someone types "water heater" or their zip code, it shouldn't return zero results just because they misspelled something or picked the wrong town.
+[00:01:44] Consultant (Alex): Let's dig into "make search better" a bit—do you mean keyword autosuggest, radius/location search by zip code, or both?
+[00:01:54] Priya: Both, I think! Plus we want SEO-friendly city pages so when someone Googles "plumber in Peoria" our directory shows up. Someone told us you can turn search results into static SEO pages?
+[00:02:09] Mark: Oh, and reviews! Homeowners keep asking if they can leave star ratings and reviews on a plumber's profile. We don't want fake spam reviews though, so maybe we approve them or require email verification.
+[00:02:23] Priya: Sorry to interrupt—we also send a monthly newsletter to our members with code updates and local permit news. Right now I copy-paste emails into Mailchimp. Can the site handle email templates and newsletters directly?
+[00:02:38] Consultant (Alex): Good question, I'll check what's built into Brilliant Directories for email templates and newsletters. What about your branding—logo, colors, homepage layout?
+[00:02:50] Mark: We have a new logo PNG and some truck photos. We want a nice hero section on the homepage with a search bar and maybe a few featured articles or guides on winter pipe prep.
+[00:03:04] Priya: Oh! And members always forget to renew or ask how to update their own profile photos and service areas. We shouldn't have to do that for them manually, though occasionally I *do* need to add a member manually from the admin side when an older contractor calls in.
+[00:03:21] Consultant (Alex): Makes sense: self-serve member dashboard for profile updates and service areas, plus admin manual member creation. Anything around events or training classes?
+[00:03:32] Mark: Actually, yes! We run four continuing-education workshops a year. If members could see an events calendar and post or register for events, that'd save us a ton of back-and-forth.
+[00:03:46] Priya: Wait, do we need custom integration with QuickBooks on day one? Our treasurer asked about syncing invoices to QuickBooks Desktop.
+[00:03:56] Mark: Ugh, let's talk about that—I don't even know if QuickBooks Desktop has a web API. Maybe we just export CSVs or see what it costs.
+[00:04:08] Consultant (Alex): Fair enough, I'll flag QuickBooks sync as a potential custom integration and ask a few clarifying questions on scope and timeline. Speaking of timeline, when are you hoping to launch?
+[00:04:20] Mark: Before our annual trade show in eight weeks if possible. Budget-wise, we're a non-profit association, so we want to use built-in settings wherever possible and keep custom coding minimal.
+[00:04:34] Priya: Also—sorry, one more thing—we want Google Maps on the search results, but our last developer racked up a huge Google Maps bill. Can we reduce Google Maps usage and costs?
+[00:04:48] Consultant (Alex): Definitely, we'll check the built-in Google Maps cost-reduction settings. Let me pull together a draft scope, check which items Brilliant Directories handles out of the box, and send over our questions before we lock the numbers.
+[00:05:02] Mark: Sounds great, Alex. Let's review it on Thursday.
+[00:05:10] Priya: Thanks! Also please send a rough price range so the board can vote on it next week.
+[00:05:22] Consultant (Alex): Will do. Let's also confirm who on your side will clean the 420-row CSV before import—we'll want UTF-8 encoding and two-letter ISO country codes so the import goes smoothly without corrupted phone numbers or broken characters.
+[00:05:38] Priya: I can clean the spreadsheet this weekend if you send me a template. Oh, and what about daily backups? Our old WordPress site got hacked once and we lost two weeks of edits.
+[00:05:50] Consultant (Alex): Good call—I'll verify daily website backups in the knowledge base and include that in the scope summary. Talk Thursday!
+[00:06:00] Mark: Thanks, Alex, talk soon.
