@@ -5,7 +5,7 @@ These rules must be followed in every step:
 - **Monorepo structure**: 3 task folders: `task1_brain`, `task2_inbox`, `task3_scope`.
 - **Stack**: All three tasks use Python 3.12 only: `async`, type hints, FastAPI, Pydantic.
 - **Service isolation**: Tasks 2 and 3 must call Task 1 over HTTP only. Never import its code.
-- **LLM provider & config**: Every LLM call inside the product uses Claude via the Anthropic SDK (never Gemini). Model names come from a single config file, not hardcoded.
+- **LLM provider & config**: Claude (via the Anthropic SDK) is the default and the provider used for final evals; other providers are only allowed for development and for comparison evals. Model names come from a single config file, not hardcoded.
 - **Structured outputs & retries**: All LLM outputs use Pydantic JSON schemas, with retries (`tenacity`).
 - **Prompt versioning**: Prompts live as files in `prompts/v1/*.md` and every output stores the prompt version.
 - **Telemetry**: Log tokens, cost, and latency for every LLM call into a SQLite table.

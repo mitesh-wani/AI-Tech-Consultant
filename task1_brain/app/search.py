@@ -99,14 +99,20 @@ def _vector_search_sync(
 def _fetch_chunk_details_sync(
     db_path: str | Path,
     chunk_ids: list[int],
-) -> dict[int, tuple[str, str, list[str], str]]:
+) -> dict[int, tuple[str, str, list[str], str, str]]:
     if not chunk_ids:
         return {}
     placeholders = ",".join("?" for _ in chunk_ids)
     with sqlite3.connect(db_path) as conn:
         rows = conn.execute(
             f"""
-            SELECT c.id, c.page_url, COALESCE(a.title, ''), COALESCE(a.breadcrumb, '[]'), c.text
+            SELECT
+                c.id,
+                c.page_url,
+                COALESCE(a.title, CASE WHEN c.kind = 'expert' THEN 'Expert Answer' ELSE '' END),
+                COALESCE(a.breadcrumb, '[]'),
+                c.text,
+                c.kind
             FROM chunks c
             LEFT JOIN articles a ON a.url = c.page_url
             LEFT JOIN pages p ON p.url = c.page_url
@@ -116,13 +122,13 @@ def _fetch_chunk_details_sync(
             chunk_ids,
         ).fetchall()
 
-    details: dict[int, tuple[str, str, list[str], str]] = {}
-    for cid, page_url, title, raw_bc, text in rows:
+    details: dict[int, tuple[str, str, list[str], str, str]] = {}
+    for cid, page_url, title, raw_bc, text, kind in rows:
         try:
             breadcrumb = json.loads(raw_bc)
         except json.JSONDecodeError:
             breadcrumb = []
-        details[int(cid)] = (page_url, title, breadcrumb, text)
+        details[int(cid)] = (page_url, title, breadcrumb, text, kind)
     return details
 
 
@@ -152,14 +158,17 @@ async def hybrid_search(
     if not scores:
         return []
 
-    ranked_ids = sorted(scores.keys(), key=lambda cid: scores[cid], reverse=True)
-    details = await asyncio.to_thread(_fetch_chunk_details_sync, db_path, ranked_ids)
+    details = await asyncio.to_thread(_fetch_chunk_details_sync, db_path, list(scores.keys()))
+    # Expert chunks rank above normal chunks when RRF scores tie.
+    ranked_ids = sorted(
+        (cid for cid in scores if cid in details),
+        key=lambda cid: (round(scores[cid], 6), 1 if details[cid][4] == "expert" else 0),
+        reverse=True,
+    )
 
     results: list[SearchResult] = []
-    for cid in ranked_ids:
-        if cid not in details:
-            continue
-        page_url, title, breadcrumb, text = details[cid]
+    for cid in ranked_ids[:k]:
+        page_url, title, breadcrumb, text, _ = details[cid]
         results.append(
             SearchResult(
                 page_url=page_url,
@@ -169,7 +178,5 @@ async def hybrid_search(
                 score=round(scores[cid], 6),
             )
         )
-        if len(results) >= k:
-            break
 
     return results
