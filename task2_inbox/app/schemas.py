@@ -45,7 +45,10 @@ class Draft(BaseModel):
 
 class ProcessedEmail(BaseModel):
     email_id: str
+    draft_id: int | None = None
     classification: Classification
     draft: Draft
+    rules_version: int = 0
+    status: str = "pending"
     latency_ms: float
     cost_usd: float

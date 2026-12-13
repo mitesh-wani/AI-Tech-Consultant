@@ -13,8 +13,10 @@ from typing import Any
 
 import httpx
 
+from app.autosend import is_autosend_eligible, is_autosend_enabled_sync
 from app.config import BASE_DIR, Settings, get_settings
 from app.db import init_db
+from app.learn import get_recent_examples_sync, get_top_rules_sync
 from app.llm import call_claude
 from app.schemas import Classification, Draft, EmailInput, ProcessedEmail
 
@@ -72,9 +74,11 @@ def _save_to_db_sync(
     email: EmailInput,
     classification: Classification,
     draft: Draft,
+    rules_version: int,
+    status: str,
     latency_ms: float,
     cost_usd: float,
-) -> None:
+) -> int:
     now = datetime.now(timezone.utc).isoformat()
     with sqlite3.connect(db_path) as conn:
         conn.execute(
@@ -110,13 +114,13 @@ def _save_to_db_sync(
                 now,
             ),
         )
-        conn.execute(
+        cur = conn.execute(
             """
             INSERT INTO drafts (
                 email_id, subject, body, kb_sources, confidence, escalate,
-                prompt_version, latency_ms, cost_usd, created_at
+                prompt_version, rules_version, status, latency_ms, cost_usd, created_at
             )
-            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
             """,
             (
                 email.id,
@@ -126,12 +130,15 @@ def _save_to_db_sync(
                 draft.confidence,
                 int(draft.escalate),
                 PROMPT_VERSION,
+                rules_version,
+                status,
                 latency_ms,
                 cost_usd,
                 now,
             ),
         )
         conn.commit()
+        return int(cur.lastrowid)  # type: ignore[arg-type]
 
 
 async def process_email(
@@ -163,6 +170,17 @@ async def process_email(
         kb_query = f"{email.subject}\n{email.body}"
         kb_data, allowed_sources = await _query_kb(kb_query, cfg, kb_client=kb_client)
 
+    kind_key = f"{classification.category}/{classification.intent}"
+    top_rules, rules_version = await asyncio.to_thread(get_top_rules_sync, cfg.db_path, kind_key, 5)
+    examples = await asyncio.to_thread(get_recent_examples_sync, cfg.db_path, kind_key, 2)
+
+    rules_block = "\n".join(f"- {r}" for r in top_rules) if top_rules else "(none)"
+    examples_block = (
+        "\n---\n".join(f"Subject: {subj}\n{body}" for subj, body in examples)
+        if examples
+        else "(none)"
+    )
+
     kb_block = (
         "<kb_answer>\n"
         f"can_answer: {kb_data.get('can_answer', False)}\n"
@@ -171,7 +189,13 @@ async def process_email(
         "</kb_answer>"
     )
     draft_sys = DRAFT_PROMPT.read_text(encoding="utf-8")
-    draft_user = f"{email_block}\n\n<classification>\n{classification.model_dump_json()}\n</classification>\n\n{kb_block}"
+    draft_user = (
+        f"{email_block}\n\n"
+        f"<classification>\n{classification.model_dump_json()}\n</classification>\n\n"
+        f"{kb_block}\n\n"
+        f"<learned_rules>\n{rules_block}\n</learned_rules>\n\n"
+        f"<examples>\n{examples_block}\n</examples>"
+    )
 
     draft, d_meta = await call_claude(
         task="draft",
@@ -195,22 +219,36 @@ async def process_email(
         draft.escalate = True
     draft.kb_sources = [u for u in draft.kb_sources if u in allowed_sources]
 
+    auto_on = await asyncio.to_thread(is_autosend_enabled_sync, cfg.db_path, kind_key)
+    eligible = is_autosend_eligible(
+        classification.category,
+        classification.risk,
+        draft.escalate,
+        classification.injection_suspected,
+    )
+    draft_status = "auto_sent" if (auto_on and eligible) else "pending"
+
     total_latency_ms = round((time.monotonic() - started) * 1000, 2)
     total_cost_usd = round(c_meta.cost_usd + d_meta.cost_usd, 6)
 
-    await asyncio.to_thread(
+    draft_id = await asyncio.to_thread(
         _save_to_db_sync,
         cfg.db_path,
         email,
         classification,
         draft,
+        rules_version,
+        draft_status,
         total_latency_ms,
         total_cost_usd,
     )
     return ProcessedEmail(
         email_id=email.id,
+        draft_id=draft_id,
         classification=classification,
         draft=draft,
+        rules_version=rules_version,
+        status=draft_status,
         latency_ms=total_latency_ms,
         cost_usd=total_cost_usd,
     )
